@@ -528,3 +528,13 @@ These are outside MailCraft's control, or accepted as they are.
   has. A graphics card whose driver has DirectX 12 draws it there (over Remote Desktop, with the
   policy that lets its sessions use it), as does Windows 10 version 1709, Windows Server 2019 or
   later.
+
+### 39. An Exchange online archive: what isn't done yet
+
+- **Impact:** The archive's folders show beside the account's own, but what is deleted there, a
+  message or a folder, goes to the account's Deleted Items, not to the archive's, which Outlook
+  does; the archive's own Deleted Items has no bin icon. There's no setting to hide the archive.
+- **Workaround:** Delete mail in the archive from Outlook, or move it to a folder there.
+- **Cause:** Deleting takes the account's one Deleted Items folder, and a folder that isn't
+  the account's own is only given a role for shared mailboxes.
+
