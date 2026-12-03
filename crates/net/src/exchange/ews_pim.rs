@@ -614,6 +614,7 @@ fn item_may_change(it: &El) -> bool {
 
 mod answering;
 mod pass;
+mod photo;
 #[cfg(test)]
 pub use pass::sync;
 pub use pass::{Pass, read_people};

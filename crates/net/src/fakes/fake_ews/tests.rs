@@ -11,6 +11,7 @@ use crate::fakes::exchange_e2e::{Exchange, OnServer, an_exchange_account_end_to_
 use crate::waiting::{events_until, eventually, until};
 
 mod calendars;
+mod contact_photos;
 mod directory;
 mod elsewhere;
 mod follow_up;

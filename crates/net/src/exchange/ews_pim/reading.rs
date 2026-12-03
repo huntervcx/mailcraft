@@ -141,14 +141,35 @@ fn found_group(c: &Client, email: &str, why: &NetError) -> Option<FoundGroup> {
     Some(FoundGroup { address: email.to_string(), name: c.directory_name_of(email).unwrap_or_default(), members })
 }
 
-/// The account's contacts, read again: its people, and how the folder's named.
-pub(super) fn read_contacts(c: &Client, out: &mut DavSync) -> Result<BookInfo> {
+/// The account's contacts, read again: its people, with their pictures, and how the folder's
+/// named. A picture isn't read again for a contact the server hasn't changed since (its change
+/// key is the same): the one kept is put back.
+pub(super) fn read_contacts(c: &Client, pim: &Pim, out: &mut DavSync) -> Result<BookInfo> {
     match items(c, "contacts") {
         Ok(read) => {
             read.say(out, "Contacts");
-            for it in read.items {
-                if let Some(card) = card_of(&it) {
-                    let etag = it.child("ItemId").and_then(|i| i.attr("ChangeKey")).unwrap_or("").to_string();
+            let key_of = |it: &El| it.child("ItemId").and_then(|i| i.attr("ChangeKey")).unwrap_or("").to_string();
+            // The pictures at hand, of contacts that are as they were.
+            let mut known: std::collections::HashMap<String, Vec<u8>> = std::collections::HashMap::new();
+            for it in &read.items {
+                let Some(id) = it.child("ItemId").and_then(|i| i.attr("Id")) else { continue };
+                let href = format!("contact:{id}");
+                let key = key_of(it);
+                let kept = pim.cards.iter().find(|k| k.book == CONTACTS && k.href == href && k.etag == key && !k.dirty);
+                if let Some(data) = kept.and_then(|k| mailcraft_mime::vcard_photo(&k.card.extra)) {
+                    known.insert(id.to_string(), data);
+                }
+            }
+            let mut pictures = photo::read_pictures(c, &read.items, &known)?;
+            pictures.extend(known);
+            for it in &read.items {
+                if let Some(mut card) = card_of(it) {
+                    if let Some(data) = pictures.get(&card.uid)
+                        && let Some(kind) = photo::kind_of(data)
+                    {
+                        card.set_photo(Some((kind, data)));
+                    }
+                    let etag = key_of(it);
                     out.cards.push(StoredCard { book: CONTACTS.into(), href: format!("contact:{}", card.uid), etag, card, dirty: false });
                 }
             }

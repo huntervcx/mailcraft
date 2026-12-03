@@ -260,7 +260,14 @@ pub(super) fn push_cards(c: &Client, pim: &Pim, out: &mut DavSync) {
         ));
         match r {
             Ok(m) => {
-                let (id, etag) = id_and_key(m.find("ItemId"));
+                let (id, mut etag) = id_and_key(m.find("ItemId"));
+                // Its picture goes up with it, as Outlook attaches it: made again, it would have none.
+                if let Some((kind, data)) = super::photo::card_picture(&k.card) {
+                    match super::photo::attach_picture(c, (&id, &etag), kind, &data) {
+                        Ok(key) => etag = key,
+                        Err(e) => out.errors.push(format!("{}: its picture: {e}", k.card.display())),
+                    }
+                }
                 out.pushed_cards.push(StoredCard { book: CONTACTS.into(), href: format!("contact:{id}"), etag, card: k.card.clone(), dirty: false });
             }
             Err(x) => out.errors.push(format!("{}: {x}", k.card.display())),
