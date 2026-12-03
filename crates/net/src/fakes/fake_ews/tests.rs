@@ -10,6 +10,7 @@ use super::*;
 use crate::fakes::exchange_e2e::{Exchange, OnServer, an_exchange_account_end_to_end};
 use crate::waiting::{events_until, eventually, until};
 
+mod archive;
 mod calendars;
 mod directory;
 mod elsewhere;

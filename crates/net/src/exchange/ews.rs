@@ -611,6 +611,7 @@ pub fn send(c: &Client, raw: &[u8], recipients: &[String]) -> Result<()> {
     }
 }
 
+mod archive;
 mod availability;
 pub use availability::{WINDOW_MAX as AVAILABILITY_WINDOW_MAX, answers_in as availability_answers};
 mod directory;
@@ -641,6 +642,7 @@ use requests::scheme_token;
 pub(crate) use requests::{GONE, INVALID_ID, NO_SUCH_ID, check_message, denied, gone, messages, no_such_id, property_refused};
 pub use rules::{CHANGED_ELSEWHERE, RuleFolder, read_rules_answer, rule_written, rule_written_over};
 mod shared;
+use archive::archive_name;
 use shared::TreeFolder;
 #[cfg(test)]
 use shared::{autodiscover_smtp, is_replica_tag, replica_guid, replica_list};

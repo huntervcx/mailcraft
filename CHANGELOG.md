@@ -16,6 +16,7 @@ Thanks to mbadici for the Romanian translation (#341), and to HPG84 for reviewin
 
 ### Added
 
+- An Exchange account's **Online Archive** is in the folder list by itself, as a shared mailbox is: a folder named for it with the archive's folders and messages under it, read and synced like any other. An account without an archive shows none. Tried against a fake server; not yet against a real Exchange.
 - **New data file…** in **File › Open & Export** (#360), as Outlook's New Outlook Data File: an empty data file on this computer, saved where you choose, a mailbox of its own with no server and Deleted Items in it. Mail you move or copy into it is kept there, off the server, and removing the mailbox leaves the file where it is (`account.newDataFile`).
 - **A contact's picture** (#307): **Add picture…**, **Change picture…** and **Remove picture** in the contact form. A photo chosen is shrunk to 256 pixels across and saved in the contact, on this computer or in a CardDAV address book, so it shows wherever the person does (`contact.update`'s `photo`). Not offered for an Exchange account's contacts yet. A vCard 4.0 card's photo written with its comma escaped (`base64\,`, as RFC 6350 has it, and as Stalwart and Radicale write photos) is shown now too.
 - `OR` and brackets in a search (#300): `from:ana OR subject:plan` finds either, `(from:ana is:unread) OR -(subject:x body:y)` groups and negates terms. `OR` binds closer than the terms around it, as in Gmail (`a b OR c` is a and either b or c); a server is asked what it can be, and what it finds is checked here.

@@ -33,6 +33,11 @@ impl Client {
             m.role = role_of.get(&m.id).copied().unwrap_or(FolderRole::Other);
         }
         keep_rooted(&mut out);
+        // The online archive, under a folder of its own (an account without one has none).
+        match self.archive_folders(&archive_name(&self.email)) {
+            Ok(a) => out.extend(a),
+            Err(e) => log::info!("no online archive: {e}"),
+        }
         // Exchange's public folders, under a folder of their own (a server without them, or
         // one that won't show them, just has none).
         match self.public_folders() {
