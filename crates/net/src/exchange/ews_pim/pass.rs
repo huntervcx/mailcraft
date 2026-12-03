@@ -73,7 +73,7 @@ impl Pass {
                 Step::Contacts
             }
             Step::Contacts => {
-                read_public(c, out, &mut self.calendars, &mut self.books);
+                read_public(c, pim, out, &mut self.calendars, &mut self.books);
                 Step::Public
             }
             Step::Public => {

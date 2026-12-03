@@ -123,3 +123,33 @@ fn a_new_contacts_picture_is_sent_and_a_missing_one_is_not() {
     let cleo = sync.pushed_cards.iter().find(|k| k.card.name == "Cleo").unwrap();
     assert_eq!(cleo.etag, "ck-attached");
 }
+
+/// The organisation's shared contacts (a public folder's) show their pictures too, and aren't
+/// asked for them again while they're as they were.
+#[test]
+fn a_public_contacts_picture_is_read_and_not_asked_for_again() {
+    let mut d =
+        Data { pf_mailbox: Some("PFContent@contoso.example".into()), pf_hierarchy: Some("PFHierarchy@contoso.example".into()), ..Default::default() };
+    d.folder("Inbox", None, Some("inbox"), "IPF.Note");
+    d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
+    d.folder("Contacts", None, Some("contacts"), "IPF.Contact");
+    let root = d.folder("IPM_SUBTREE", None, Some("publicfoldersroot"), "IPF.Note");
+    let shared = d.folder("Company contacts", Some(&root), None, "IPF.Contact");
+    for (id, name, mail) in [("PC1", "Front desk", "desk@contoso.example"), ("PC2", "Security", "security@contoso.example")] {
+        let c = parse(&format!(
+            "<t:Contact><t:DisplayName>{name}</t:DisplayName><t:EmailAddresses><t:Entry Key=\"EmailAddress1\">{mail}</t:Entry></t:EmailAddresses></t:Contact>"
+        ));
+        d.pim.push(PimItem::new(id, shared.clone(), c.kids[0].clone()));
+    }
+    d.contact_picture("PC1", JPEG);
+    let server = serve(d);
+    let c = client(&server);
+    let first = crate::ews_pim::sync(&c, &Pim::default(), 1_792_000_000).unwrap();
+    assert_eq!(picture_of(&first, "Front desk").as_deref(), Some(JPEG));
+    assert_eq!(picture_of(&first, "Security"), None);
+    assert_eq!(asked(&server, "GetAttachment"), 1);
+    let pim = Pim { cards: first.cards.clone(), ..Default::default() };
+    let second = crate::ews_pim::sync(&c, &pim, 1_792_000_100).unwrap();
+    assert_eq!(picture_of(&second, "Front desk").as_deref(), Some(JPEG), "kept");
+    assert_eq!(asked(&server, "GetAttachment"), 1, "not asked for again");
+}
